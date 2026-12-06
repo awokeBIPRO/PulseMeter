@@ -3,7 +3,7 @@ package dev.pulsemeter
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.enableEdgeToEdge
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -11,6 +11,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,29 +49,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent { PulseTheme { PulseApp() } }
     }
-}
-
-private val Ink = Color(0xFF10221D)
-private val Sage = Color(0xFF477A65)
-private val Lime = Color(0xFFBDE76A)
-private val Muted = Color(0xFF7C8D85)
-private val CanvasLight = Color(0xFFF4F7F1)
-
-@Composable
-fun PulseTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
-    val colors = if (dark) darkColorScheme(
-        primary = Color(0xFFBDE76A), onPrimary = Color(0xFF1E321F),
-        secondary = Color(0xFF9DCBB1), background = Color(0xFF101713),
-        surface = Color(0xFF181F1B), surfaceVariant = Color(0xFF242D27),
-        onBackground = Color(0xFFE5EEE7), onSurface = Color(0xFFE5EEE7),
-        onSurfaceVariant = Color(0xFFAFBDB4)
-    ) else lightColorScheme(
-        primary = Sage, onPrimary = Color.White, secondary = Color(0xFF769B48),
-        background = CanvasLight, surface = Color.White, surfaceVariant = Color(0xFFE9EFE8),
-        onBackground = Ink, onSurface = Ink, onSurfaceVariant = Muted
-    )
-    MaterialTheme(colorScheme = colors, typography = Typography(), content = content)
 }
 
 @HiltViewModel

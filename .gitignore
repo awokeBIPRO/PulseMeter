@@ -1,6 +1,7 @@
 # Gradle
 .gradle/
 build/
+!gradle/wrapper/gradle-wrapper.jar
 
 # Local configuration (contains SDK path)
 local.properties
@@ -12,7 +13,3 @@ captures/
 
 # Kotlin
 .kotlin/
-
-# OS
-.DS_Store
-Thumbs.db

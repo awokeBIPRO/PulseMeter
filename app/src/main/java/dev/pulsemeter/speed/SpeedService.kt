@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -23,7 +24,6 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.provider.Settings
-import android.content.ComponentName
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -36,6 +36,7 @@ class SpeedService : Service() {
     private val job = SupervisorJob()
     private val scope = CoroutineScope(job + Dispatchers.Default)
     private lateinit var connectivity: ConnectivityManager
+    @Volatile private var paused = false
     private var screenOn = true
     private var networkAvailable = false
     private var registered = false
@@ -72,13 +73,13 @@ class SpeedService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) { stopSelf(); return START_NOT_STICKY }
-        if (intent?.action == ACTION_PAUSE) { update(0L, 0L); return START_STICKY }
+        if (intent?.action == ACTION_PAUSE) { paused = !paused; update(0L, 0L); return START_STICKY }
         scope.launch {
             var rx = android.net.TrafficStats.getTotalRxBytes()
             var tx = android.net.TrafficStats.getTotalTxBytes()
             while (isActive) {
                 delay(1_000)
-                if (!screenOn || !networkAvailable) continue
+                if (!screenOn || !networkAvailable || paused) continue
                 val nextRx = android.net.TrafficStats.getTotalRxBytes()
                 val nextTx = android.net.TrafficStats.getTotalTxBytes()
                 val down = if (rx < 0 || nextRx < rx) 0 else nextRx - rx
@@ -105,7 +106,9 @@ class SpeedService : Service() {
     private fun notification(download: String, upload: String): Notification {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val pause = PendingIntent.getService(this, 1, Intent(this, SpeedService::class.java).setAction(ACTION_PAUSE), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val icon = IconCompat.createWithBitmap(makeSpeedIcon(download))
+        val stop = PendingIntent.getService(this, 2, Intent(this, SpeedService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val visibleRate = if (paused) "Paused" else download
+        val icon = IconCompat.createWithBitmap(makeSpeedIcon(visibleRate))
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(icon)
             .setContentTitle("↓ $download    ↑ $upload")
@@ -114,7 +117,8 @@ class SpeedService : Service() {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .addAction(android.R.drawable.ic_media_pause, "Pause", pause)
+            .addAction(if (paused) android.R.drawable.ic_media_play else android.R.drawable.ic_media_pause, if (paused) "Resume" else "Pause", pause)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stop)
             .build()
     }
 

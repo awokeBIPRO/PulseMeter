@@ -1,20 +1,19 @@
 # Pulse Meter
 
-A native Kotlin and Jetpack Compose Android utility project targeting Android 15 and 16 (API 35 and 36).
+Native Kotlin and Jetpack Compose Android utility targeting Android 15/16 (API 35/36).
 
 ## Build
 
-- Use Android Studio with JDK 17+ and Android SDK API 36.
-- Open this directory in Android Studio and run the `app` configuration.
-- Build with `gradlew.bat assembleDebug` on Windows or `./gradlew assembleDebug` on macOS/Linux.
+Use Android Studio with JDK 17+ and Android SDK API 36. Open this directory and run the `app` configuration. GitHub Actions builds on pushes and pull requests and attaches a debug APK to the workflow run. Build locally with the Gradle wrapper using `gradlew.bat assembleDebug` on Windows or `./gradlew assembleDebug` on macOS/Linux.
 
-## Foundation implemented
+## Implemented foundation
 
-- Compose Material 3 dashboard, system light/dark theme, app list, and firewall preview.
+- Material 3 Compose dashboard, system light/dark theme, app list, and firewall preview.
 - Room entities and DAO for local firewall rules and session logs.
 - TrafficStats-based foreground speed notification service and background permission helper.
 - NetworkStatsManager repository for mobile/Wi-Fi totals and UID foreground/background breakdown.
 - Local VPN service scaffold and Quick Settings tile registration.
+- GitHub Actions build, unit-test, lint-check, and debug-APK artifact pipeline.
 
 ## Limitations
 

@@ -1,0 +1,37 @@
+name: Validate Android CI configuration
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+      - 'app/src/main/AndroidManifest.xml'
+      - '*.gradle.kts'
+      - 'app/*.gradle.kts'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - 'app/src/main/AndroidManifest.xml'
+      - '*.gradle.kts'
+      - 'app/*.gradle.kts'
+
+permissions:
+  contents: read
+
+jobs:
+  workflow-lint:
+    name: Lint workflows and Android manifest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4.2.2
+      - name: Lint GitHub Actions workflows
+        uses: rhysd/actionlint@v1.7.7
+      - name: Set up Python
+        uses: actions/setup-python@v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Validate Android manifest XML
+        run: python -c "import xml.etree.ElementTree as ET; ET.parse('app/src/main/AndroidManifest.xml'); print('Android manifest XML is well-formed.')"
+      - name: Check patch whitespace
+        run: git diff --check
